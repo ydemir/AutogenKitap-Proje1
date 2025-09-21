@@ -1,25 +1,29 @@
+import os
 import json
+from dotenv import load_dotenv
 import autogen
 
-# 🔻 Başlangıç: .env dosyasından API_KEY alma
-import os
-from dotenv import load_dotenv
-
+# .env dosyasını yükle
 env_path = os.path.join(os.path.dirname(__file__), '.env')
 load_dotenv(dotenv_path=env_path)
 
-api_key = os.getenv('API_KEY')
-base_url = os.getenv('BASE_URL')
+api_key = os.getenv("OPENAI_API_KEY")
+base_url = os.getenv("OPENAI_API_BASE")
 
-# 🔻 Kontrol
-if api_key:
-    print("API anahtarı başarıyla alındı.")
-else:
-    print("API anahtarı bulunamadı.")
+# config.json dosyasını yükle
+with open(os.path.join(os.path.dirname(__file__), 'config.json'), 'r', encoding='utf-8') as f:
+    config_list_raw = json.load(f)
 
-# JSON dosyasından config oku
-with open("config.json", "r", encoding="utf-8") as f:
-    config_list = json.load(f)
+config = config_list_raw[0]
+
+config_list = [{
+    "model": config["model"],
+    "api_type": config["api_type"],
+    "temperature": config["temperature"],
+    "seed": config["seed"],
+    "api_key": api_key,
+    "base_url": base_url
+}]
 
 assistant = autogen.AssistantAgent(
     name="Assistant",
@@ -36,5 +40,5 @@ user_proxy = autogen.UserProxyAgent(
 
 user_proxy.initiate_chat(
     assistant,
-    message="Basit bir python fonsiyonu yaz hesaplanabilir."
+    message="Basit bir python fonksiyonu yaz, hesaplanabilir."
 )
